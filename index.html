@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AboutFishing x Hana Insurance Embedded Prototype R7</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css');
+*{margin:0;padding:0;box-sizing:border-box;letter-spacing:-0.02em;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;background:#E8E8E8;line-height:1.5;}
+.app{max-width:430px;margin:0 auto;background:#FFFFFF;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 30px rgba(0,0,0,0.06);}
+
+/* Plan Selector Bar */
+.plan-bar{display:flex;gap:6px;padding:8px 20px;background:#fff;border-bottom:1px solid #EEEEEE;flex-shrink:0;z-index:80;}
+.plan-tab{flex:1;padding:10px 0;border:1px solid #EEEEEE;border-radius:8px;background:#fff;color:#888888;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:center;position:relative;}
+.plan-tab.active{border-color:#3182F6;background:rgba(49,130,246,0.04);color:#3182F6;font-weight:600;}
+.plan-badge{position:absolute;top:-7px;right:-2px;background:#3182F6;color:#fff;font-size:10px;padding:1px 5px;border-radius:3px;font-weight:700;}
+.plan-desc{padding:8px 20px;font-size:12px;text-align:center;border-bottom:1px solid #EEEEEE;flex-shrink:0;display:none;}
+.plan-desc.active{display:block;}
+.plan-desc.da{background:rgba(49,130,246,0.04);color:#3182F6;}
+.plan-desc.db{background:rgba(16,185,129,0.04);color:#10B981;}
+.plan-desc.dc{background:rgba(249,115,22,0.04);color:#F97316;}
+
+/* Screen Container - scrollable area */
+.screens{flex:1;position:relative;overflow:hidden;}
+.screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* Header */
+.hdr{height:56px;display:flex;align-items:center;padding:0 20px;background:#fff;position:sticky;top:0;z-index:50;flex-shrink:0;border-bottom:1px solid #F5F6F8;}
+.hdr-title{font-size:24px;font-weight:800;color:#191919;}
+.hdr-back{width:24px;height:24px;cursor:pointer;transition:opacity .15s;flex-shrink:0;margin-right:12px;}
+.hdr-back:hover{opacity:.6;}
+.hdr-sub{font-size:17px;font-weight:600;color:#191919;flex:1;}
+.hdr-right{display:flex;gap:16px;margin-left:auto;align-items:center;}
+.hdr-icon{width:24px;height:24px;cursor:pointer;transition:opacity .15s;}
+.hdr-icon:hover{opacity:.6;}
+
+/* Content */
+.content{padding:0 20px 100px;flex-shrink:0;}
+
+/* Sub Tabs */
+.sub-tabs{display:flex;gap:16px;padding:12px 0;height:44px;align-items:center;}
+.sub-tab{font-size:14px;font-weight:400;color:#BCBCBC;cursor:pointer;transition:all .15s;text-decoration:none;border-bottom:none;}
+.sub-tab.active{color:#191919;font-weight:700;}
+
+/* Boat Card - List */
+.boat-list{display:flex;flex-direction:column;gap:16px;padding:12px 0;}
+.boat-card{display:flex;gap:12px;cursor:pointer;transition:all .15s;padding:4px 0;position:relative;}
+.boat-card:active{opacity:.85;}
+.boat-img{width:120px;height:130px;background:#F5F5F5;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.boat-img .live-tag{position:absolute;top:8px;left:8px;background:#FF5050;color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.boat-img .img-text{font-size:11px;color:#BCBCBC;}
+.boat-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;}
+.boat-name{font-size:18px;font-weight:700;color:#191919;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.boat-loc{font-size:14px;color:#888888;}
+.boat-price{font-size:17px;font-weight:700;color:#191919;}
+.boat-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+.chip{background:#F5F5F5;border:1px solid #E8E8E8;border-radius:12px;padding:3px 10px;font-size:13px;color:#555555;}
+
+/* Insurance Tags */
+.ins-tag-a{display:inline-flex;align-items:center;gap:4px;background:rgba(49,130,246,0.06);border:1px solid rgba(49,130,246,0.15);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;color:#3182F6;margin-top:4px;}
+.ins-tag-b{font-size:12px;color:#10B981;margin-top:4px;font-weight:500;}
+
+/* Divider */
+.divider{height:8px;background:#F5F6F8;margin:0 -20px;flex-shrink:0;}
+
+/* Hero Image */
+.hero{width:100%;height:240px;min-height:240px;flex-shrink:0;background:#F5F5F5;display:flex;align-items:center;justify-content:center;position:relative;}
+.hero .live-tag{position:absolute;top:12px;left:12px;background:#FF5050;color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.hero .img-text{font-size:13px;color:#BCBCBC;}
+
+/* Detail Info */
+.detail-name{font-size:20px;font-weight:700;color:#191919;padding:16px 20px 0;flex-shrink:0;}
+.detail-loc{font-size:14px;color:#888888;padding:2px 20px 0;flex-shrink:0;}
+.detail-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px 0;flex-shrink:0;}
+.detail-price{font-size:18px;font-weight:700;color:#3182F6;padding:8px 20px 0;flex-shrink:0;}
+
+/* Section */
+.section{padding:20px;flex-shrink:0;}
+.section-title{font-size:17px;font-weight:600;color:#191919;margin-bottom:12px;}
+.section-sub{font-size:13px;color:#888888;margin-bottom:16px;}
+
+/* Info Row */
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#F7F8FA;border-radius:8px;margin-bottom:8px;}
+.info-label{font-size:14px;color:#888888;}
+.info-value{font-size:15px;font-weight:600;color:#191919;}
+
+/* Captain Card */
+.captain-card{display:flex;align-items:center;gap:12px;padding:16px;background:#F7F8FA;border-radius:12px;}
+.captain-avatar{width:48px;height:48px;border-radius:50%;background:#E8E8E8;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.captain-name{font-size:15px;font-weight:600;color:#191919;}
+.captain-sub{font-size:13px;color:#888888;}
+
+/* Review Card */
+.review-card{background:#F7F8FA;border-radius:12px;padding:16px;margin-bottom:8px;}
+.review-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.review-stars{display:flex;gap:2px;}
+.review-star{width:14px;height:14px;fill:#3182F6;}
+.review-author{font-size:13px;color:#888888;}
+.review-text{font-size:14px;color:#333333;line-height:1.6;}
+
+/* Insurance Banner (A) */
+.ins-banner{background:linear-gradient(135deg,rgba(49,130,246,0.06) 0%,#fff 100%);border:1px solid rgba(49,130,246,0.12);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;}
+.ins-banner-icon{width:36px;height:36px;background:rgba(49,130,246,0.08);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ins-banner-body{flex:1;min-width:0;}
+.ins-banner-title{font-size:14px;font-weight:600;color:#191919;}
+.ins-banner-sub{font-size:12px;color:#888888;margin-top:1px;}
+.ins-banner-badge{background:#10B981;color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+
+/* Trust Badges */
+.trust-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.trust-badge{background:#fff;border:1px solid #E8E8E8;border-radius:8px;padding:5px 10px;font-size:11px;color:#888888;}
+
+/* Info Card (B) */
+.info-card{background:#F7F8FA;border:1px solid #EEEEEE;border-radius:12px;padding:14px 16px;}
+.info-card-title{font-size:14px;font-weight:600;color:#191919;margin-bottom:2px;}
+.info-card-sub{font-size:12px;color:#10B981;font-weight:500;}
+
+/* Consent */
+.consent-sec{padding:0 0 8px;}
+.consent-all{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#F7F8FA;border-radius:8px;margin-bottom:8px;cursor:pointer;transition:background .15s;}
+.consent-all:hover{background:#EEF0F5;}
+.cbox{width:20px;height:20px;border:2px solid #EEEEEE;border-radius:4px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;background:#fff;}
+.cbox.checked{background:#3182F6;border-color:#3182F6;}
+.cbox svg{width:14px;height:14px;stroke:#fff;stroke-width:2.5;fill:none;display:none;}
+.cbox.checked svg{display:block;}
+.consent-items{border:1px solid #EEEEEE;border-radius:8px;overflow:hidden;}
+.consent-item{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background .15s;border-bottom:1px solid #EEEEEE;}
+.consent-item:last-child{border-bottom:none;}
+.consent-item:hover{background:#F7F8FA;}
+.consent-item-label{flex:1;font-size:13px;color:#191919;}
+
+/* Option Card (B) */
+.opt-card{border:1px solid #EEEEEE;border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;transition:all .15s;background:#fff;}
+.opt-card:hover{border-color:#3182F6;}
+.opt-card.selected{border-color:#3182F6;background:rgba(49,130,246,0.02);}
+.opt-radio{width:20px;height:20px;border:2px solid #EEEEEE;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.opt-radio.selected{border-color:#3182F6;background:#3182F6;}
+.opt-radio.selected::after{content:'';width:6px;height:6px;background:#fff;border-radius:50%;}
+
+/* CTA Fixed */
+.cta-wrap{position:sticky;bottom:0;padding:12px 20px;background:#fff;border-top:1px solid #EEEEEE;flex-shrink:0;z-index:40;}
+.cta-btn{width:100%;height:52px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all .15s;color:#fff;background:#BCBCBC;display:flex;align-items:center;justify-content:center;}
+.cta-btn.enabled{background:#3182F6;}
+.cta-btn.enabled:hover{background:#2563E0;}
+.cta-btn.always{background:#3182F6;}
+.cta-btn.always:hover{background:#2563E0;}
+
+/* Buttons */
+.btn-row{display:flex;gap:12px;margin-top:16px;}
+.btn-pri{flex:1;height:48px;background:#3182F6;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-pri:hover{background:#2563E0;}
+.btn-sec{flex:1;height:48px;background:#fff;color:#191919;border:1px solid #EEEEEE;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-sec:hover{background:#F7F8FA;}
+
+/* Completion */
+.comp-icon{width:56px;height:56px;background:#10B981;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:32px auto 16px;}
+.comp-title{font-size:20px;font-weight:700;color:#191919;text-align:center;}
+.comp-sub{font-size:14px;color:#888888;text-align:center;margin-top:4px;}
+
+/* Recommendation Banner (C) */
+.rec-banner{background:linear-gradient(135deg,#3182F6,#2563E0);border-radius:12px;padding:20px;color:#fff;margin-top:20px;}
+.rec-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+.rec-sub{font-size:13px;opacity:.85;margin-bottom:12px;line-height:1.5;}
+.rec-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.rec-pill{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:500;}
+
+/* Coverage */
+.cov-box{background:#F7F8FA;border-radius:12px;padding:16px;margin-bottom:10px;}
+.cov-title{font-size:14px;font-weight:600;color:#191919;margin-bottom:8px;}
+.cov-list{list-style:none;}
+.cov-item{display:flex;gap:8px;padding:4px 0;font-size:13px;color:#333333;}
+.cov-item::before{content:'\2022';color:#3182F6;font-weight:bold;}
+
+/* FAQ */
+.faq-item{border:1px solid #EEEEEE;border-radius:8px;margin-bottom:8px;overflow:hidden;}
+.faq-q{padding:12px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .15s;}
+.faq-q:hover{background:#F7F8FA;}
+.faq-q-text{font-size:14px;font-weight:500;color:#191919;}
+.faq-toggle{width:20px;height:20px;transition:transform .2s;}
+.faq-item.open .faq-toggle{transform:rotate(180deg);}
+.faq-a{max-height:0;overflow:hidden;transition:all .2s;background:#F7F8FA;}
+.faq-item.open .faq-a{max-height:200px;padding:12px 16px;}
+.faq-a-text{font-size:13px;color:#888888;line-height:1.6;}
+
+/* Form */
+.form-group{margin-bottom:12px;}
+.form-label{font-size:13px;font-weight:500;color:#191919;margin-bottom:4px;display:block;}
+.form-input{width:100%;padding:12px;border:1px solid #EEEEEE;border-radius:8px;font-size:14px;font-family:'Pretendard',sans-serif;background:#fff;transition:all .15s;}
+.form-input:disabled{background:#F7F8FA;color:#888888;}
+.form-input:focus{outline:none;border-color:#3182F6;box-shadow:0 0 0 3px rgba(49,130,246,0.08);}
+
+/* Bottom Tab Bar */
+.tab-bar{height:83px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;background:#FBFBFB;border-top:1px solid #EEEEEE;flex-shrink:0;z-index:100;}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all .15s;padding:4px 0;}
+.tab-item .t-icon{width:24px;height:24px;stroke-width:1.8;fill:none;}
+.tab-item .t-label{font-size:11px;}
+.tab-item.inactive .t-icon{stroke:#BCBCBC;}
+.tab-item.inactive .t-label{color:#BCBCBC;font-weight:400;}
+.tab-item.active-tab .t-icon{stroke:#191919;}
+.tab-item.active-tab .t-label{color:#191919;font-weight:600;}
+
+/* Toast */
+.toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#191919;color:#fff;padding:12px 24px;border-radius:8px;font-size:13px;z-index:999;animation:toastIn .3s ease;}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(16px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+
+/* Link */
+.link{color:#3182F6;font-size:13px;cursor:pointer;text-decoration:none;font-weight:500;}
+.link:hover{text-decoration:underline;}
+
+/* Photo gallery dots */
+.gallery-dots{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,0.35);color:#fff;font-size:11px;padding:3px 8px;border-radius:12px;}
+
+/* Notice */
+.notice-row{display:flex;align-items:flex-start;gap:6px;padding:6px 0;font-size:13px;color:#888888;line-height:1.6;}
+.notice-num{color:#888888;flex-shrink:0;width:16px;}
+
+/* Date Selector */
+.date-scroll{display:flex;gap:8px;padding:0 0 12px;overflow-x:auto;flex-shrink:0;-webkit-overflow-scrolling:touch;}
+.date-scroll::-webkit-scrollbar{display:none;}
+.date-chip{flex-shrink:0;padding:10px 14px;border:1px solid #EEEEEE;border-radius:12px;background:#fff;text-align:center;cursor:pointer;transition:all .15s;min-width:60px;}
+.date-chip.selected{border-color:#3182F6;background:rgba(49,130,246,0.04);}
+.date-chip .d-day{font-size:11px;color:#888888;font-weight:400;}
+.date-chip.selected .d-day{color:#3182F6;}
+.date-chip .d-date{font-size:15px;font-weight:600;color:#191919;margin-top:2px;}
+.date-chip.selected .d-date{color:#3182F6;}
+.date-chip .d-avail{font-size:11px;color:#10B981;margin-top:2px;font-weight:500;}
+.date-chip .d-avail.few{color:#FF5050;}
+
+/* Product Card */
+.prod-list{display:flex;flex-direction:column;gap:10px;flex-shrink:0;}
+.prod-card{border:1px solid #EEEEEE;border-radius:12px;padding:16px;cursor:pointer;transition:all .15s;background:#fff;}
+.prod-card:hover{border-color:#CCCCCC;}
+.prod-card.selected{border-color:#3182F6;background:rgba(49,130,246,0.02);}
+.prod-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.prod-name{font-size:15px;font-weight:600;color:#191919;}
+.prod-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;}
+.prod-badge.hot{background:#FF5050;color:#fff;}
+.prod-badge.best{background:#3182F6;color:#fff;}
+.prod-badge.new{background:#10B981;color:#fff;}
+.prod-meta{font-size:13px;color:#888888;margin-top:4px;}
+.prod-bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;}
+.prod-price{font-size:17px;font-weight:700;color:#191919;}
+.prod-remain{font-size:12px;color:#FF5050;font-weight:500;}
+
+/* R7 Legal Compliance Styles */
+.ins-consent-list{display:flex;flex-direction:column;gap:8px;}
+.ins-consent-item{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #EEEEEE;border-radius:10px;cursor:pointer;transition:background .15s;background:#fff;}
+.ins-consent-item:hover{background:#F7F8FA;}
+.ins-consent-item.opt-item{border-color:#EEEEEE;background:#FAFAFA;}
+.ins-consent-body{flex:1;min-width:0;}
+.ins-consent-label{font-size:13px;font-weight:500;color:#191919;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ins-consent-desc{font-size:11px;color:#888888;margin-top:3px;line-height:1.5;}
+.req-badge{background:#FF5050;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;white-space:nowrap;}
+.opt-badge{background:#888888;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Plan Selector -->
+  <div class="plan-bar">
+    <div class="plan-tab active" data-plan="A" onclick="switchPlan('A')">A안<span class="plan-badge">추천</span></div>
+    <div class="plan-tab" data-plan="B" onclick="switchPlan('B')">B안</div>
+    <div class="plan-tab" data-plan="C" onclick="switchPlan('C')">C안</div>
+  </div>
+  <div class="plan-desc da active" id="desc-A">보험 동의 분리 · 적합성 확인 + 개별 동의 (법무 R7)</div>
+  <div class="plan-desc db" id="desc-B">별도 보험 선택 단계 (Opt-in)</div>
+  <div class="plan-desc dc" id="desc-C">예약 후 사후 제안 (Post-booking)</div>
+
+  <!-- All Screens -->
+  <div class="screens">
+
+<!-- ==================== PLAN A ==================== -->
+
+<!-- A-LIST -->
+<div class="screen active" id="screen-A-LIST">
+  <div class="hdr"><div class="hdr-title">예약.</div><div class="hdr-right"><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div></div>
+  <div class="content">
+    <div class="sub-tabs"><div class="sub-tab active">전체</div><div class="sub-tab">바다낚시</div><div class="sub-tab">민물낚시</div><div class="sub-tab">체험낚시</div></div>
+    <div class="boat-list">
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">해적호</div><div class="boat-loc">제주 서귀포 · 32.5km</div><div class="boat-price">150,000원~</div><div class="boat-chips"><span class="chip">참돔</span><span class="chip">방어</span><span class="chip">부시리</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">돌핀호</div><div class="boat-loc">통영 산양 · 12km</div><div class="boat-price">120,000원~</div><div class="boat-chips"><span class="chip">감성돔</span><span class="chip">볼락</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">블루마린호</div><div class="boat-loc">여수 돌산 · 8.3km</div><div class="boat-price">180,000원~</div><div class="boat-chips"><span class="chip">참돔</span><span class="chip">농어</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">태양호</div><div class="boat-loc">포항 구룡포 · 45km</div><div class="boat-price">130,000원~</div><div class="boat-chips"><span class="chip">대구</span><span class="chip">오징어</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">씨킹호</div><div class="boat-loc">부산 기장 · 5.2km</div><div class="boat-price">100,000원~</div><div class="boat-chips"><span class="chip">방어</span><span class="chip">부시리</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">오션스타호</div><div class="boat-loc">인천 영흥도 · 62km</div><div class="boat-price">90,000원~</div><div class="boat-chips"><span class="chip">우럭</span><span class="chip">광어</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+      <div class="boat-card" onclick="goScreen('A-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">피싱킹호</div><div class="boat-loc">속초 · 120km</div><div class="boat-price">200,000원~</div><div class="boat-chips"><span class="chip">대방어</span><span class="chip">열기</span></div><div class="ins-tag-a"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:12px;height:12px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>무료 낚시보험 제공</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- A-DETAIL -->
+<div class="screen" id="screen-A-DETAIL">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-LIST')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">선박 상세</div><div class="hdr-right"><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div></div>
+  <div class="hero"><span class="live-tag">실시간</span><span class="img-text">선박 대표 사진</span><div class="gallery-dots">1 / 5</div></div>
+  <div class="detail-name">해적호</div>
+  <div class="detail-loc">제주 서귀포시 중문동</div>
+  <div class="detail-chips"><span class="chip">참돔</span><span class="chip">방어</span><span class="chip">부시리</span><span class="chip">광어</span></div>
+  <div class="detail-price">150,000원~ / 인</div>
+  <!-- Insurance Banner A -->
+  <div style="padding:12px 20px 0;">
+    <div class="ins-banner">
+      <div class="ins-banner-icon"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:20px;height:20px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg></div>
+      <div class="ins-banner-body"><div class="ins-banner-title">무료 낚시보험 자동 적용</div><div class="ins-banner-sub">하나손해보험 제휴 · 상해+장비파손 보장</div></div>
+      <div class="ins-banner-badge">무료</div>
+    </div>
+    <div class="trust-row"><span class="trust-badge">하나손해보험 제휴</span><span class="trust-badge">가입비 0원</span><span class="trust-badge">별도 절차 없음</span></div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:16px -20px;"></div></div>
+  <!-- Captain -->
+  <div class="section">
+    <div class="section-title">선장 소개</div>
+    <div class="captain-card">
+      <div class="captain-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="#BCBCBC" stroke-width="1.5" style="width:24px;height:24px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="captain-name">김선장 (경력 15년)</div><div class="captain-sub">제주 서귀포 중문 출항 전문 · 친절한 안내</div></div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <!-- Boat Info -->
+  <div class="section">
+    <div class="section-title">선박 정보</div>
+    <div class="info-row"><span class="info-label">선박 유형</span><span class="info-value">낚시 전용선</span></div>
+    <div class="info-row"><span class="info-label">정원</span><span class="info-value">최대 22명</span></div>
+    <div class="info-row"><span class="info-label">톤수</span><span class="info-value">9.77톤</span></div>
+    <div class="info-row"><span class="info-label">출항지</span><span class="info-value">중문항</span></div>
+    <div class="info-row"><span class="info-label">출항 시간</span><span class="info-value">05:00 (약 8시간)</span></div>
+  </div>
+  <div class="divider"></div>
+  <!-- Usage Guide -->
+  <div class="section">
+    <div class="section-title">이용 안내</div>
+    <div class="notice-row"><span class="notice-num">1.</span>출항 30분 전까지 항구에 도착해 주세요.</div>
+    <div class="notice-row"><span class="notice-num">2.</span>개인 장비 지참 권장 (대여 가능, 별도 비용).</div>
+    <div class="notice-row"><span class="notice-num">3.</span>기상 악화 시 출항이 취소될 수 있습니다.</div>
+    <div class="notice-row"><span class="notice-num">4.</span>멀미약은 출항 30분 전 복용을 권장합니다.</div>
+    <div class="notice-row"><span class="notice-num">5.</span>안전 장비 착용은 필수입니다.</div>
+  </div>
+  <div class="divider"></div>
+  <!-- Date & Product Selection -->
+  <div class="section">
+    <div class="section-title">날짜 선택</div>
+    <div class="date-scroll">
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">토</div><div class="d-date">4/12</div><div class="d-avail">여유</div></div>
+      <div class="date-chip selected" onclick="selectDate(this)"><div class="d-day">일</div><div class="d-date">4/13</div><div class="d-avail few">3석</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">월</div><div class="d-date">4/14</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">화</div><div class="d-date">4/15</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">수</div><div class="d-date">4/16</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">목</div><div class="d-date">4/17</div><div class="d-avail few">마감</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">금</div><div class="d-date">4/18</div><div class="d-avail">여유</div></div>
+    </div>
+  </div>
+  <div class="section" style="padding-top:0;">
+    <div class="section-title">상품 선택</div>
+    <div class="prod-list">
+      <div class="prod-card selected" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">참돔 지깅 · 새벽 출조</div><span class="prod-badge hot">HOT</span></div>
+        <div class="prod-meta">05:00 출항 · 약 8시간 · 최대 12명</div>
+        <div class="prod-bottom"><div class="prod-price">150,000원</div><div class="prod-remain">잔여 3석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">방어 타이라바 · 오전 출조</div><span class="prod-badge best">BEST</span></div>
+        <div class="prod-meta">06:00 출항 · 약 7시간 · 최대 10명</div>
+        <div class="prod-bottom"><div class="prod-price">180,000원</div><div class="prod-remain">잔여 5석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">광어 플랫피싱 · 오후 반나절</div><span class="prod-badge new">NEW</span></div>
+        <div class="prod-meta">13:00 출항 · 약 5시간 · 최대 8명</div>
+        <div class="prod-bottom"><div class="prod-price">120,000원</div><div class="prod-remain">잔여 8석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">부시리 캐스팅 · 새벽 원정</div></div>
+        <div class="prod-meta">04:30 출항 · 약 10시간 · 최대 8명</div>
+        <div class="prod-bottom"><div class="prod-price">220,000원</div><div class="prod-remain">잔여 2석</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <!-- Reviews -->
+  <div class="section">
+    <div class="section-title">이용 후기 (128)</div>
+    <div class="review-card"><div class="review-top"><div class="review-stars"><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><span class="review-author">낚시매니아 · 2025.03.28</span></div><div class="review-text">선장님이 포인트를 잘 잡아주셔서 방어를 4마리나 잡았습니다. 보험도 무료라 안심하고 출조했어요!</div></div>
+    <div class="review-card"><div class="review-top"><div class="review-stars"><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><span class="review-author">제주바다 · 2025.03.15</span></div><div class="review-text">시설도 깨끗하고 장비 상태도 좋았습니다. 초보자도 편하게 즐길 수 있어요.</div></div>
+  </div>
+  <!-- CTA -->
+  <div class="cta-wrap"><button class="cta-btn always" onclick="goScreen('A-AGE-CHECK')">예약하기 · 150,000원</button></div>
+</div>
+
+<!-- A-AGE-CHECK -->
+<div class="screen" id="screen-A-AGE-CHECK">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-DETAIL')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">적합성 확인</div></div>
+  <div class="section">
+    <div style="font-size:12px;color:#3182F6;font-weight:600;background:rgba(49,130,246,0.06);border-radius:8px;padding:8px 12px;margin-bottom:16px;">STEP 1/3 · 금융소비자보호법 제17조 적합성 진단</div>
+    <div class="section-title">연령을 확인해주세요</div>
+    <div class="section-sub">단체상해보험 가입 가능 연령: 만 15세 ~ 만 69세</div>
+    <div id="age-opts">
+      <div class="opt-card" id="age-a" onclick="selectAge('age-a',false)"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio" id="r-age-a"></div><div><div style="font-size:15px;font-weight:600;color:#191919;">만 15세 ~ 30세</div></div></div></div>
+      <div class="opt-card" id="age-b" onclick="selectAge('age-b',false)"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio" id="r-age-b"></div><div><div style="font-size:15px;font-weight:600;color:#191919;">만 31세 ~ 50세</div></div></div></div>
+      <div class="opt-card" id="age-c" onclick="selectAge('age-c',false)"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio" id="r-age-c"></div><div><div style="font-size:15px;font-weight:600;color:#191919;">만 51세 ~ 69세</div></div></div></div>
+      <div class="opt-card" id="age-d" onclick="selectAge('age-d',true)"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio" id="r-age-d"></div><div><div style="font-size:15px;font-weight:600;color:#191919;">만 70세 이상</div><div style="font-size:13px;color:#FF5050;margin-top:2px;">가입 제한 해당</div></div></div></div>
+    </div>
+    <div style="margin-top:12px;">
+      <div class="section-title" style="margin-bottom:8px;">현재 직업</div>
+      <select id="job-select" style="width:100%;padding:12px;border:1px solid #EEEEEE;border-radius:8px;font-size:14px;font-family:'Pretendard',sans-serif;background:#fff;" onchange="checkAgeReady()">
+        <option value="">직업을 선택해주세요</option>
+        <option>회사원 / 공무원</option>
+        <option>자영업 / 사업자</option>
+        <option>전문직 (의사·변호사 등)</option>
+        <option>학생</option>
+        <option>무직 / 은퇴</option>
+        <option>기타</option>
+      </select>
+    </div>
+    <div style="background:#FFF8E1;border:1px solid #FFD54F;border-radius:8px;padding:12px 14px;margin-top:16px;font-size:12px;color:#795548;line-height:1.7;">
+      ⚠️ 금융소비자보호법 제17조에 따라 귀하의 상황에 적합한 보험인지 확인합니다. 허위 정보 제공 시 보험금 지급이 제한될 수 있습니다.
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn" id="cta-age-check" onclick="completeAgeCheck()">다음: 보험 동의</button></div>
+</div>
+
+<!-- A-AGE-BLOCKED -->
+<div class="screen" id="screen-A-AGE-BLOCKED">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-AGE-CHECK')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">가입 제한 안내</div></div>
+  <div class="content" style="padding-top:32px;text-align:center;">
+    <div style="width:56px;height:56px;background:#FFF0F0;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FF5050" stroke-width="2" style="width:28px;height:28px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <div style="font-size:20px;font-weight:700;color:#191919;margin-bottom:8px;">보험 가입이 제한됩니다</div>
+    <div style="font-size:14px;color:#888888;line-height:1.6;margin-bottom:24px;">단체상해보험은 만 15세 ~ 만 69세만<br>가입 가능합니다.</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;text-align:left;margin-bottom:24px;">
+      <div style="font-size:13px;font-weight:600;color:#191919;margin-bottom:8px;">안내사항</div>
+      <div class="notice-row"><span class="notice-num">·</span>예약은 정상적으로 진행됩니다.</div>
+      <div class="notice-row"><span class="notice-num">·</span>귀하의 보험 적용은 제외되며, 다른 동승자 보험에는 영향 없습니다.</div>
+      <div class="notice-row"><span class="notice-num">·</span>기타 문의: 하나손해보험 1566-3000</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-sec" onclick="goScreen('A-DETAIL')">취소</button>
+      <button class="btn-pri" onclick="goScreen('A-PAY')">보험 제외 · 예약 계속</button>
+    </div>
+  </div>
+</div>
+
+<!-- A-INS-CONSENT -->
+<div class="screen" id="screen-A-INS-CONSENT">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-AGE-CHECK')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">보험 가입 동의</div></div>
+  <div class="section">
+    <div style="font-size:12px;color:#3182F6;font-weight:600;background:rgba(49,130,246,0.06);border-radius:8px;padding:8px 12px;margin-bottom:16px;">STEP 2/3 · 보험 동의 (상법 제731조 / 보험업법 제97조)</div>
+    <div style="background:#FFF8E1;border:1px solid #FFD54F;border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:#795548;line-height:1.7;">
+      아래 각 항목은 <strong>개별 동의</strong>가 필요합니다.<br>약관규제법에 따라 일괄 동의 처리는 허용되지 않습니다.
+    </div>
+    <div class="ins-consent-list">
+      <div class="ins-consent-item" onclick="toggleInsConsent(this,true)">
+        <div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ins-consent-body">
+          <div class="ins-consent-label"><span class="req-badge">필수</span> 보험 약관 수령 및 주요 내용 확인</div>
+          <div class="ins-consent-desc">보험업법 제97조 · 계약 전 알릴 의무 확인</div>
+        </div>
+        <a class="link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();showToast('약관 전문 보기')">보기</a>
+      </div>
+      <div class="ins-consent-item" onclick="toggleInsConsent(this,true)">
+        <div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ins-consent-body">
+          <div class="ins-consent-label"><span class="req-badge">필수</span> 피보험자 서면 동의 (상법 제731조)</div>
+          <div class="ins-consent-desc">타인의 생명 보험 시 피보험자 본인 동의 필수</div>
+        </div>
+        <a class="link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();showToast('동의 내용 보기')">보기</a>
+      </div>
+      <div class="ins-consent-item" onclick="toggleInsConsent(this,true)">
+        <div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ins-consent-body">
+          <div class="ins-consent-label"><span class="req-badge">필수</span> 개인정보 수집·이용 동의</div>
+          <div class="ins-consent-desc">보험업무 처리 목적 · 개인정보보호법 제15조</div>
+        </div>
+        <a class="link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();showToast('전문 보기')">보기</a>
+      </div>
+      <div class="ins-consent-item" onclick="toggleInsConsent(this,true)">
+        <div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ins-consent-body">
+          <div class="ins-consent-label"><span class="req-badge">필수</span> 개인정보 제3자 제공 동의</div>
+          <div class="ins-consent-desc">하나손해보험 제공 · 개인정보보호법 제17조</div>
+        </div>
+        <a class="link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();showToast('전문 보기')">보기</a>
+      </div>
+      <div class="ins-consent-item" onclick="toggleInsConsent(this,true)">
+        <div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ins-consent-body">
+          <div class="ins-consent-label"><span class="req-badge">필수</span> 금소보법 적합성 진단 결과 확인</div>
+          <div class="ins-consent-desc">금융소비자보호법 제17조 적합성 원칙</div>
+        </div>
+        <a class="link" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();showToast('결과 보기')">보기</a>
+      </div>
+      <div class="ins-consent-item opt-item" onclick="toggleInsConsent(this,false)">
+        <div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="ins-consent-body">
+          <div class="ins-consent-label"><span class="opt-badge">선택</span> 광고성 정보 수신 동의 (마케팅)</div>
+          <div class="ins-consent-desc">미동의 시에도 보험 가입 정상 진행</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#BCBCBC;margin-top:12px;line-height:1.7;" id="consent-timestamp-a">
+      동의 기록: 2026-04-09 (IP·기기 정보 자동 저장)
+    </div>
+  </div>
+  <div class="cta-wrap">
+    <div class="btn-row" style="margin-top:0;">
+      <button class="btn-sec" style="height:52px;font-size:15px;" onclick="declineInsConsent()">동의 거절</button>
+      <button class="btn-pri" id="cta-ins-consent" style="height:52px;font-size:15px;background:#BCBCBC;border:none;" onclick="completeInsConsent()">동의 완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- A-PAY -->
+<div class="screen" id="screen-A-PAY">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-INS-CONSENT')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">결제하기</div></div>
+  <div class="section" style="padding-bottom:0;">
+    <div style="font-size:12px;color:#3182F6;font-weight:600;background:rgba(49,130,246,0.06);border-radius:8px;padding:8px 12px;margin-bottom:12px;">STEP 3/3 · 결제</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;">
+      <div style="font-size:13px;color:#888888;margin-bottom:4px;">예약 정보</div>
+      <div style="font-size:16px;font-weight:600;color:#191919;">해적호 · 2025.04.12 (토)</div>
+      <div style="font-size:13px;color:#888888;margin-top:4px;">2명 · 05:00 출항 (8시간)</div>
+    </div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:16px -20px;"></div></div>
+  <!-- Insurance -->
+  <div class="section" style="padding-top:0;">
+    <div class="section-title">보험 (자동 적용)</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <svg viewBox="0 0 24 24" fill="#3182F6" style="width:20px;height:20px;flex-shrink:0;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>
+        <span style="font-size:15px;font-weight:600;color:#191919;">출조 안심 보험</span>
+        <span style="margin-left:auto;background:#10B981;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">무료</span>
+      </div>
+      <div style="font-size:13px;color:#888888;margin-bottom:8px;">하나손해보험 | 상해 + 장비파손</div>
+      <ul class="cov-list"><li class="cov-item">상해 보상: 최대 3,000만원</li><li class="cov-item">장비파손: 최대 500만원</li></ul>
+      <a class="link" style="display:inline-block;margin-top:10px;" onclick="showInsDetail()">보험 상세 보기 ></a>
+    </div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <!-- PII -->
+  <div class="section">
+    <div class="section-title">예약자 정보</div>
+    <div class="form-group"><label class="form-label">이름</label><input class="form-input" value="홍길동" disabled></div>
+    <div class="form-group"><label class="form-label">연락처</label><input class="form-input" value="010-1234-5678" disabled></div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <!-- Payment -->
+  <div class="section">
+    <div class="section-title">결제 정보</div>
+    <div class="info-row"><span class="info-label">이용 금액</span><span class="info-value">300,000원</span></div>
+    <div class="info-row"><span class="info-label">보험료</span><span class="info-value" style="color:#10B981;">0원 (무료)</span></div>
+    <div class="info-row" style="background:#fff;border:1px solid #EEEEEE;"><span class="info-label" style="font-weight:600;color:#191919;">총 결제금액</span><span class="info-value" style="font-size:18px;color:#3182F6;">300,000원</span></div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <!-- Consent -->
+  <div class="section">
+    <div class="consent-sec">
+      <div class="consent-all" onclick="toggleAllConsent('A-PAY')"><div class="cbox" id="consent-all-A-PAY"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div style="flex:1;font-size:15px;font-weight:600;color:#191919;">전체 동의</div></div>
+      <div class="consent-items">
+        <div class="consent-item" onclick="toggleConsent(this,'A-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">예약 이용약관 동의 (필수)</div></div>
+        <div class="consent-item" onclick="toggleConsent(this,'A-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">개인정보 수집 및 이용 동의 (필수)</div></div>
+        <div class="consent-item" onclick="toggleConsent(this,'A-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">결제 진행 동의 (필수)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn" id="cta-A-PAY" onclick="completeAPay()">300,000원 결제하기</button></div>
+</div>
+
+<!-- A-COMPLETE -->
+<div class="screen" id="screen-A-COMPLETE">
+  <div class="hdr"><div class="hdr-sub" style="text-align:center;flex:1;">예약 완료</div></div>
+  <div class="content" style="padding-top:20px;">
+    <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="width:28px;height:28px;"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="comp-title">예약이 완료되었습니다!</div>
+    <div class="comp-sub">낚시 보험이 자동으로 적용되었습니다</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;margin:24px 0;">
+      <div style="font-size:13px;color:#888888;margin-bottom:6px;">예약 번호</div>
+      <div style="font-size:18px;font-weight:700;color:#191919;">AF-2025-0412-001</div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #EEEEEE;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:#888888;">선박</span><span style="color:#191919;font-weight:500;">해적호</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:#888888;">일시</span><span style="color:#191919;font-weight:500;">2025.04.12 (토) 05:00</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:#888888;">보험</span><span style="color:#3182F6;font-weight:600;">출조 안심 보험 (무료)</span></div>
+      </div>
+    </div>
+    <div style="background:#EBF3FE;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#3182F6;line-height:1.6;">
+      📱 동승자에게 카카오 알림톡으로 개별 동의 요청이 발송됩니다.
+    </div>
+    <div class="btn-row"><button class="btn-sec" onclick="goScreen('A-LIST')">목록으로</button><button class="btn-pri" onclick="goScreen('A-PASSENGER')">동승자 동의 확인</button></div>
+  </div>
+</div>
+
+<!-- A-PASSENGER -->
+<div class="screen" id="screen-A-PASSENGER">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-COMPLETE')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">동승자 보험 동의</div></div>
+  <div class="section">
+    <div style="font-size:14px;color:#888888;margin-bottom:16px;line-height:1.6;">상법 제731조에 따라 피보험자 각각의 서면 동의가 필요합니다.<br>카카오 알림톡으로 개별 동의 요청을 발송합니다.</div>
+    <div class="section-title">탑승 명부 · 동의 현황</div>
+    <div style="border:1px solid #EEEEEE;border-radius:12px;overflow:hidden;">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEEEEE;background:#F7F8FA;">
+        <div style="width:36px;height:36px;background:#10B981;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="width:18px;height:18px;"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#191919;">홍길동 (예약자 · 본인)</div><div style="font-size:12px;color:#10B981;font-weight:500;margin-top:2px;">동의 완료 · 2026.04.09 17:23</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEEEEE;">
+        <div style="width:36px;height:36px;background:#F7F8FA;border:2px solid #EEEEEE;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="#BCBCBC" stroke-width="1.8" style="width:18px;height:18px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#191919;">동승자 1 (010-xxxx-5679)</div><div style="font-size:12px;color:#888888;margin-top:2px;">알림톡 발송 완료 · 동의 대기중</div></div>
+        <button style="padding:6px 12px;border:1px solid #3182F6;border-radius:6px;font-size:12px;color:#3182F6;background:#fff;cursor:pointer;" onclick="showToast('알림톡 재발송 완료')">재발송</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;">
+        <div style="width:36px;height:36px;background:#F7F8FA;border:2px solid #EEEEEE;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" fill="none" stroke="#BCBCBC" stroke-width="1.8" style="width:18px;height:18px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#191919;">동승자 2 (010-xxxx-5680)</div><div style="font-size:12px;color:#888888;margin-top:2px;">알림톡 발송 완료 · 동의 대기중</div></div>
+        <button style="padding:6px 12px;border:1px solid #3182F6;border-radius:6px;font-size:12px;color:#3182F6;background:#fff;cursor:pointer;" onclick="showToast('알림톡 재발송 완료')">재발송</button>
+      </div>
+    </div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:12px;color:#888888;line-height:1.7;">
+      · 동승자가 동의하지 않는 경우 해당 동승자의 보험이 제외됩니다.<br>
+      · 출항 전까지 동의 완료를 권장합니다.<br>
+      · 해경 출항신고 탑승명부와 자동 연동됩니다.
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn always" onclick="goScreen('A-POLICY')">보험증권 확인</button></div>
+</div>
+
+<!-- A-POLICY -->
+<div class="screen" id="screen-A-POLICY">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('A-PASSENGER')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">보험증권</div></div>
+  <div class="section">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <div style="width:40px;height:40px;background:#fff;border:1px solid #EEEEEE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#3182F6;font-size:16px;">H</div>
+      <div><div style="font-size:13px;font-weight:600;color:#191919;">하나손해보험 단체상해보험</div><div style="font-size:12px;color:#888888;">발급일: 2026.04.09</div></div>
+    </div>
+    <div style="background:#EBF3FE;border-radius:12px;padding:16px;margin-bottom:16px;">
+      <div style="font-size:13px;color:#888888;margin-bottom:4px;">보험증권 번호</div>
+      <div style="font-size:18px;font-weight:700;color:#191919;">HI-2026-0412-00001</div>
+    </div>
+    <div class="section-title">보장 내역</div>
+    <div class="info-row"><span class="info-label">상해 사망</span><span class="info-value" style="color:#3182F6;">3,000만원</span></div>
+    <div class="info-row"><span class="info-label">후유장애</span><span class="info-value" style="color:#3182F6;">1,500만원</span></div>
+    <div class="info-row"><span class="info-label">골절 / 척추 손상</span><span class="info-value" style="color:#3182F6;">800만원</span></div>
+    <div class="info-row"><span class="info-label">입원일당</span><span class="info-value" style="color:#3182F6;">50,000원/일</span></div>
+    <div class="info-row"><span class="info-label">장비파손</span><span class="info-value" style="color:#3182F6;">500만원</span></div>
+    <div class="divider" style="margin:16px -20px;"></div>
+    <div class="section-title">보험 정보</div>
+    <div class="info-row"><span class="info-label">보험 기간</span><span class="info-value">2026.04.12 05:00~13:00</span></div>
+    <div class="info-row"><span class="info-label">계약자</span><span class="info-value">어바웃피싱(주)</span></div>
+    <div class="info-row"><span class="info-label">피보험자</span><span class="info-value">홍길동 외 2명</span></div>
+    <div class="info-row"><span class="info-label">보험료</span><span class="info-value" style="color:#10B981;">0원 (무료)</span></div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:14px 16px;margin-top:8px;">
+      <div style="font-size:13px;font-weight:600;color:#191919;margin-bottom:6px;">보험금 청구 방법</div>
+      <div class="notice-row"><span class="notice-num">1.</span>사고 발생 즉시 하나손해보험 접수</div>
+      <div class="notice-row"><span class="notice-num">2.</span>고객센터: 1566-3000 (24시간)</div>
+      <div class="notice-row"><span class="notice-num">3.</span>진단서 / 사고 증명서 제출</div>
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn always" onclick="goScreen('A-LIST')">완료</button></div>
+</div>
+
+<!-- ==================== PLAN B ==================== -->
+
+<!-- B-LIST -->
+<div class="screen" id="screen-B-LIST">
+  <div class="hdr"><div class="hdr-title">예약.</div><div class="hdr-right"><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div></div>
+  <div class="content">
+    <div class="sub-tabs"><div class="sub-tab active">전체</div><div class="sub-tab">바다낚시</div><div class="sub-tab">민물낚시</div><div class="sub-tab">체험낚시</div></div>
+    <div class="boat-list">
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">해적호</div><div class="boat-loc">제주 서귀포 · 32.5km</div><div class="boat-price">150,000원~</div><div class="boat-chips"><span class="chip">참돔</span><span class="chip">방어</span><span class="chip">부시리</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">돌핀호</div><div class="boat-loc">통영 산양 · 12km</div><div class="boat-price">120,000원~</div><div class="boat-chips"><span class="chip">감성돔</span><span class="chip">볼락</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">블루마린호</div><div class="boat-loc">여수 돌산 · 8.3km</div><div class="boat-price">180,000원~</div><div class="boat-chips"><span class="chip">참돔</span><span class="chip">농어</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">태양호</div><div class="boat-loc">포항 구룡포 · 45km</div><div class="boat-price">130,000원~</div><div class="boat-chips"><span class="chip">대구</span><span class="chip">오징어</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">씨킹호</div><div class="boat-loc">부산 기장 · 5.2km</div><div class="boat-price">100,000원~</div><div class="boat-chips"><span class="chip">방어</span><span class="chip">부시리</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">오션스타호</div><div class="boat-loc">인천 영흥도 · 62km</div><div class="boat-price">90,000원~</div><div class="boat-chips"><span class="chip">우럭</span><span class="chip">광어</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+      <div class="boat-card" onclick="goScreen('B-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">피싱킹호</div><div class="boat-loc">속초 · 120km</div><div class="boat-price">200,000원~</div><div class="boat-chips"><span class="chip">대방어</span><span class="chip">열기</span></div><div class="ins-tag-b">보험 선택 가능</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- B-DETAIL -->
+<div class="screen" id="screen-B-DETAIL">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('B-LIST')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">선박 상세</div><div class="hdr-right"><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div></div>
+  <div class="hero"><span class="live-tag">실시간</span><span class="img-text">선박 대표 사진</span><div class="gallery-dots">1 / 5</div></div>
+  <div class="detail-name">해적호</div>
+  <div class="detail-loc">제주 서귀포시 중문동</div>
+  <div class="detail-chips"><span class="chip">참돔</span><span class="chip">방어</span><span class="chip">부시리</span><span class="chip">광어</span></div>
+  <div class="detail-price">150,000원~ / 인</div>
+  <!-- Info Card B -->
+  <div style="padding:12px 20px 0;"><div class="info-card"><div class="info-card-title">낚시 보험 안내</div><div class="info-card-sub">예약 시 무료 보험을 선택할 수 있습니다</div></div></div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:16px -20px;"></div></div>
+  <div class="section"><div class="section-title">선장 소개</div><div class="captain-card"><div class="captain-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="#BCBCBC" stroke-width="1.5" style="width:24px;height:24px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="captain-name">김선장 (경력 15년)</div><div class="captain-sub">제주 서귀포 중문 출항 전문</div></div></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">선박 정보</div><div class="info-row"><span class="info-label">선박 유형</span><span class="info-value">낚시 전용선</span></div><div class="info-row"><span class="info-label">정원</span><span class="info-value">최대 22명</span></div><div class="info-row"><span class="info-label">톤수</span><span class="info-value">9.77톤</span></div><div class="info-row"><span class="info-label">출항지</span><span class="info-value">중문항</span></div><div class="info-row"><span class="info-label">출항 시간</span><span class="info-value">05:00 (약 8시간)</span></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">이용 안내</div><div class="notice-row"><span class="notice-num">1.</span>출항 30분 전까지 항구에 도착해 주세요.</div><div class="notice-row"><span class="notice-num">2.</span>개인 장비 지참 권장 (대여 가능).</div><div class="notice-row"><span class="notice-num">3.</span>기상 악화 시 출항이 취소될 수 있습니다.</div></div>
+  <div class="divider"></div>
+  <!-- Date & Product Selection -->
+  <div class="section">
+    <div class="section-title">날짜 선택</div>
+    <div class="date-scroll">
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">토</div><div class="d-date">4/12</div><div class="d-avail">여유</div></div>
+      <div class="date-chip selected" onclick="selectDate(this)"><div class="d-day">일</div><div class="d-date">4/13</div><div class="d-avail few">5석</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">월</div><div class="d-date">4/14</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">화</div><div class="d-date">4/15</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">수</div><div class="d-date">4/16</div><div class="d-avail few">2석</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">목</div><div class="d-date">4/17</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">금</div><div class="d-date">4/18</div><div class="d-avail few">마감</div></div>
+    </div>
+  </div>
+  <div class="section" style="padding-top:0;">
+    <div class="section-title">상품 선택</div>
+    <div class="prod-list">
+      <div class="prod-card selected" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">참돔 타이라바 · 새벽 출조</div><span class="prod-badge hot">HOT</span></div>
+        <div class="prod-meta">05:00 출항 · 약 8시간 · 최대 10명</div>
+        <div class="prod-bottom"><div class="prod-price">150,000원</div><div class="prod-remain">잔여 5석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">방어 지깅 · 오전 출조</div><span class="prod-badge best">BEST</span></div>
+        <div class="prod-meta">06:00 출항 · 약 7시간 · 최대 12명</div>
+        <div class="prod-bottom"><div class="prod-price">180,000원</div><div class="prod-remain">잔여 7석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">부시리 캐스팅 · 오후 반나절</div><span class="prod-badge new">NEW</span></div>
+        <div class="prod-meta">13:00 출항 · 약 5시간 · 최대 8명</div>
+        <div class="prod-bottom"><div class="prod-price">130,000원</div><div class="prod-remain">잔여 4석</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <!-- Reviews -->
+  <div class="section"><div class="section-title">이용 후기 (128)</div><div class="review-card"><div class="review-top"><div class="review-stars"><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><span class="review-author">낚시매니아 · 2025.03.28</span></div><div class="review-text">선장님이 포인트를 잘 잡아주셔서 방어를 4마리나 잡았습니다!</div></div></div>
+  <div class="cta-wrap"><button class="cta-btn always" onclick="goScreen('B-INS')">예약하기 · 150,000원</button></div>
+</div>
+
+<!-- B-INS -->
+<div class="screen" id="screen-B-INS">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('B-DETAIL')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">보험 선택</div></div>
+  <div class="section" style="padding-bottom:0;">
+    <div style="font-size:12px;color:#888888;margin-bottom:16px;">STEP 1/2 · 보험 선택</div>
+    <div class="section-title">보험 옵션을 선택해주세요</div>
+    <div class="section-sub">어바웃피싱 x 하나손해보험 제휴 무료 보험</div>
+    <div class="opt-card selected" id="option-1" onclick="selectOption('option-1')"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio selected"></div><div style="flex:1;"><div style="font-size:15px;font-weight:600;color:#191919;">상해 + 장비파손 보험</div><div style="font-size:13px;color:#888888;margin-top:2px;">상해 3,000만 + 장비 500만</div></div><div style="background:#10B981;color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">추천</div></div></div>
+    <div class="opt-card" id="option-2" onclick="selectOption('option-2')"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio"></div><div style="flex:1;"><div style="font-size:15px;font-weight:600;color:#191919;">상해 보험만</div><div style="font-size:13px;color:#888888;margin-top:2px;">상해 3,000만원 보장</div></div></div></div>
+    <div class="opt-card" id="option-3" onclick="selectOption('option-3')"><div style="display:flex;align-items:center;gap:12px;"><div class="opt-radio"></div><div style="flex:1;"><div style="font-size:15px;font-weight:600;color:#191919;">보험 미적용</div><div style="font-size:13px;color:#888888;margin-top:2px;">보험 없이 예약만 진행</div></div></div></div>
+    <a class="link" style="display:inline-block;margin:12px 0;" onclick="showInsDetail()">보험 상세 보기 ></a>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:12px -20px;"></div></div>
+  <div class="section">
+    <div class="consent-sec">
+      <div class="consent-all" onclick="toggleAllConsent('B-INS')"><div class="cbox" id="consent-all-B-INS"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div style="flex:1;font-size:15px;font-weight:600;color:#191919;">전체 동의</div></div>
+      <div class="consent-items">
+        <div class="consent-item" onclick="toggleConsent(this,'B-INS')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">개인정보 수집 및 이용 동의 (필수)</div></div>
+        <div class="consent-item" onclick="toggleConsent(this,'B-INS')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">보험 이용약관 동의 (필수)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn" id="cta-B-INS" onclick="completeBIns()">다음: 결제하기</button></div>
+</div>
+
+<!-- B-PAY -->
+<div class="screen" id="screen-B-PAY">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('B-INS')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">결제하기</div></div>
+  <div class="section" style="padding-bottom:0;">
+    <div style="font-size:12px;color:#888888;margin-bottom:12px;">STEP 2/2 · 결제</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;">
+      <div style="font-size:13px;color:#888888;margin-bottom:4px;">예약 정보</div>
+      <div style="font-size:16px;font-weight:600;color:#191919;">해적호 · 2025.04.12 (토)</div>
+      <div style="font-size:13px;color:#888888;margin-top:4px;">2명 · 출조 안심 보험 적용</div>
+    </div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:16px -20px;"></div></div>
+  <div class="section"><div class="section-title">예약자 정보</div><div class="form-group"><label class="form-label">이름</label><input class="form-input" value="홍길동" disabled></div><div class="form-group"><label class="form-label">연락처</label><input class="form-input" value="010-1234-5678" disabled></div></div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <div class="section"><div class="section-title">결제 정보</div><div class="info-row"><span class="info-label">이용 금액</span><span class="info-value">300,000원</span></div><div class="info-row"><span class="info-label">보험료</span><span class="info-value" style="color:#10B981;">0원 (무료)</span></div><div class="info-row" style="background:#fff;border:1px solid #EEEEEE;"><span class="info-label" style="font-weight:600;color:#191919;">총 결제금액</span><span class="info-value" style="font-size:18px;color:#3182F6;">300,000원</span></div></div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <div class="section">
+    <div class="consent-sec">
+      <div class="consent-all" onclick="toggleAllConsent('B-PAY')"><div class="cbox" id="consent-all-B-PAY"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div style="flex:1;font-size:15px;font-weight:600;color:#191919;">전체 동의</div></div>
+      <div class="consent-items">
+        <div class="consent-item" onclick="toggleConsent(this,'B-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">예약 이용약관 동의 (필수)</div></div>
+        <div class="consent-item" onclick="toggleConsent(this,'B-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">결제 진행 동의 (필수)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn" id="cta-B-PAY" onclick="completeBPay()">300,000원 결제하기</button></div>
+</div>
+
+<!-- B-COMPLETE -->
+<div class="screen" id="screen-B-COMPLETE">
+  <div class="hdr"><div class="hdr-sub" style="text-align:center;flex:1;">예약 완료</div></div>
+  <div class="content" style="padding-top:20px;">
+    <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="width:28px;height:28px;"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="comp-title">예약이 완료되었습니다!</div>
+    <div class="comp-sub">선택하신 보험이 적용되었습니다</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;margin:24px 0;">
+      <div style="font-size:13px;color:#888888;margin-bottom:6px;">예약 번호</div>
+      <div style="font-size:18px;font-weight:700;color:#191919;">AF-2025-0412-002</div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #EEEEEE;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:#888888;">선박</span><span style="color:#191919;font-weight:500;">해적호</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:#888888;">일시</span><span style="color:#191919;font-weight:500;">2025.04.12 (토) 05:00</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:#888888;">보험</span><span style="color:#10B981;font-weight:600;">상해+장비파손 (무료)</span></div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn-sec" onclick="goScreen('B-LIST')">목록으로</button><button class="btn-pri" onclick="showToast('예약 상세 화면')">예약 상세</button></div>
+  </div>
+</div>
+
+<!-- ==================== PLAN C ==================== -->
+
+<!-- C-LIST -->
+<div class="screen" id="screen-C-LIST">
+  <div class="hdr"><div class="hdr-title">예약.</div><div class="hdr-right"><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div></div>
+  <div class="content">
+    <div class="sub-tabs"><div class="sub-tab active">전체</div><div class="sub-tab">바다낚시</div><div class="sub-tab">민물낚시</div><div class="sub-tab">체험낚시</div></div>
+    <div class="boat-list">
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">해적호</div><div class="boat-loc">제주 서귀포 · 32.5km</div><div class="boat-price">150,000원~</div><div class="boat-chips"><span class="chip">참돔</span><span class="chip">방어</span><span class="chip">부시리</span></div></div></div>
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">돌핀호</div><div class="boat-loc">통영 산양 · 12km</div><div class="boat-price">120,000원~</div><div class="boat-chips"><span class="chip">감성돔</span><span class="chip">볼락</span></div></div></div>
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">블루마린호</div><div class="boat-loc">여수 돌산 · 8.3km</div><div class="boat-price">180,000원~</div><div class="boat-chips"><span class="chip">참돔</span><span class="chip">농어</span></div></div></div>
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">태양호</div><div class="boat-loc">포항 구룡포 · 45km</div><div class="boat-price">130,000원~</div><div class="boat-chips"><span class="chip">대구</span><span class="chip">오징어</span></div></div></div>
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">씨킹호</div><div class="boat-loc">부산 기장 · 5.2km</div><div class="boat-price">100,000원~</div><div class="boat-chips"><span class="chip">방어</span><span class="chip">부시리</span></div></div></div>
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">오션스타호</div><div class="boat-loc">인천 영흥도 · 62km</div><div class="boat-price">90,000원~</div><div class="boat-chips"><span class="chip">우럭</span><span class="chip">광어</span></div></div></div>
+      <div class="boat-card" onclick="goScreen('C-DETAIL')"><div class="boat-img"><span class="live-tag">실시간</span><span class="img-text">사진</span></div><div class="boat-body"><div class="boat-name">피싱킹호</div><div class="boat-loc">속초 · 120km</div><div class="boat-price">200,000원~</div><div class="boat-chips"><span class="chip">대방어</span><span class="chip">열기</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- C-DETAIL -->
+<div class="screen" id="screen-C-DETAIL">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('C-LIST')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">선박 상세</div><div class="hdr-right"><svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></div></div>
+  <div class="hero"><span class="live-tag">실시간</span><span class="img-text">선박 대표 사진</span><div class="gallery-dots">1 / 5</div></div>
+  <div class="detail-name">해적호</div>
+  <div class="detail-loc">제주 서귀포시 중문동</div>
+  <div class="detail-chips"><span class="chip">참돔</span><span class="chip">방어</span><span class="chip">부시리</span><span class="chip">광어</span></div>
+  <div class="detail-price">150,000원~ / 인</div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:16px -20px;"></div></div>
+  <div class="section"><div class="section-title">선장 소개</div><div class="captain-card"><div class="captain-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="#BCBCBC" stroke-width="1.5" style="width:24px;height:24px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="captain-name">김선장 (경력 15년)</div><div class="captain-sub">제주 서귀포 중문 출항 전문</div></div></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">선박 정보</div><div class="info-row"><span class="info-label">선박 유형</span><span class="info-value">낚시 전용선</span></div><div class="info-row"><span class="info-label">정원</span><span class="info-value">최대 22명</span></div><div class="info-row"><span class="info-label">톤수</span><span class="info-value">9.77톤</span></div><div class="info-row"><span class="info-label">출항지</span><span class="info-value">중문항</span></div><div class="info-row"><span class="info-label">출항 시간</span><span class="info-value">05:00 (약 8시간)</span></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">이용 안내</div><div class="notice-row"><span class="notice-num">1.</span>출항 30분 전까지 항구에 도착해 주세요.</div><div class="notice-row"><span class="notice-num">2.</span>개인 장비 지참 권장 (대여 가능).</div><div class="notice-row"><span class="notice-num">3.</span>기상 악화 시 출항이 취소될 수 있습니다.</div></div>
+  <div class="divider"></div>
+  <!-- Date & Product Selection -->
+  <div class="section">
+    <div class="section-title">날짜 선택</div>
+    <div class="date-scroll">
+      <div class="date-chip selected" onclick="selectDate(this)"><div class="d-day">토</div><div class="d-date">4/12</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">일</div><div class="d-date">4/13</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">월</div><div class="d-date">4/14</div><div class="d-avail few">4석</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">화</div><div class="d-date">4/15</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">수</div><div class="d-date">4/16</div><div class="d-avail few">마감</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">목</div><div class="d-date">4/17</div><div class="d-avail">여유</div></div>
+      <div class="date-chip" onclick="selectDate(this)"><div class="d-day">금</div><div class="d-date">4/18</div><div class="d-avail few">2석</div></div>
+    </div>
+  </div>
+  <div class="section" style="padding-top:0;">
+    <div class="section-title">상품 선택</div>
+    <div class="prod-list">
+      <div class="prod-card selected" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">참돔 지깅 · 새벽 출조</div><span class="prod-badge best">BEST</span></div>
+        <div class="prod-meta">05:00 출항 · 약 8시간 · 최대 12명</div>
+        <div class="prod-bottom"><div class="prod-price">150,000원</div><div class="prod-remain">잔여 6석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">감성돔 찌낚시 · 오전 출조</div><span class="prod-badge hot">HOT</span></div>
+        <div class="prod-meta">06:00 출항 · 약 6시간 · 최대 10명</div>
+        <div class="prod-bottom"><div class="prod-price">120,000원</div><div class="prod-remain">잔여 3석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">광어 다운샷 · 오후 반나절</div><span class="prod-badge new">NEW</span></div>
+        <div class="prod-meta">13:00 출항 · 약 5시간 · 최대 8명</div>
+        <div class="prod-bottom"><div class="prod-price">100,000원</div><div class="prod-remain">잔여 8석</div></div>
+      </div>
+      <div class="prod-card" onclick="selectProd(this)">
+        <div class="prod-top"><div class="prod-name">방어 타이라바 · 새벽 원정</div></div>
+        <div class="prod-meta">04:30 출항 · 약 10시간 · 최대 8명</div>
+        <div class="prod-bottom"><div class="prod-price">200,000원</div><div class="prod-remain">잔여 2석</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <!-- Reviews -->
+  <div class="section"><div class="section-title">이용 후기 (128)</div><div class="review-card"><div class="review-top"><div class="review-stars"><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="review-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><span class="review-author">낚시매니아 · 2025.03.28</span></div><div class="review-text">선장님이 포인트를 잘 잡아주셔서 방어를 4마리나 잡았습니다!</div></div></div>
+  <div class="cta-wrap"><button class="cta-btn always" onclick="goScreen('C-PAY')">예약하기 · 150,000원</button></div>
+</div>
+
+<!-- C-PAY -->
+<div class="screen" id="screen-C-PAY">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('C-DETAIL')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">결제하기</div></div>
+  <div class="section" style="padding-bottom:0;">
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;">
+      <div style="font-size:13px;color:#888888;margin-bottom:4px;">예약 정보</div>
+      <div style="font-size:16px;font-weight:600;color:#191919;">해적호 · 2025.04.12 (토)</div>
+      <div style="font-size:13px;color:#888888;margin-top:4px;">2명 · 05:00 출항 (8시간)</div>
+    </div>
+  </div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:16px -20px;"></div></div>
+  <div class="section"><div class="section-title">예약자 정보</div><div class="form-group"><label class="form-label">이름</label><input class="form-input" value="홍길동" disabled></div><div class="form-group"><label class="form-label">연락처</label><input class="form-input" value="010-1234-5678" disabled></div></div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <div class="section"><div class="section-title">결제 정보</div><div class="info-row"><span class="info-label">이용 금액</span><span class="info-value">300,000원</span></div><div class="info-row" style="background:#fff;border:1px solid #EEEEEE;"><span class="info-label" style="font-weight:600;color:#191919;">총 결제금액</span><span class="info-value" style="font-size:18px;color:#3182F6;">300,000원</span></div></div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <div class="section">
+    <div class="consent-sec">
+      <div class="consent-all" onclick="toggleAllConsent('C-PAY')"><div class="cbox" id="consent-all-C-PAY"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div style="flex:1;font-size:15px;font-weight:600;color:#191919;">전체 동의</div></div>
+      <div class="consent-items">
+        <div class="consent-item" onclick="toggleConsent(this,'C-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">예약 이용약관 동의 (필수)</div></div>
+        <div class="consent-item" onclick="toggleConsent(this,'C-PAY')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">결제 진행 동의 (필수)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn" id="cta-C-PAY" onclick="completeCPay()">300,000원 결제하기</button></div>
+</div>
+
+<!-- C-COMPLETE -->
+<div class="screen" id="screen-C-COMPLETE">
+  <div class="hdr"><div class="hdr-sub" style="text-align:center;flex:1;">예약 완료</div></div>
+  <div class="content" style="padding-top:20px;">
+    <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="width:28px;height:28px;"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="comp-title">예약이 완료되었습니다!</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;margin:24px 0;">
+      <div style="font-size:13px;color:#888888;margin-bottom:6px;">예약 번호</div>
+      <div style="font-size:18px;font-weight:700;color:#191919;">AF-2025-0412-003</div>
+    </div>
+    <!-- Recommendation -->
+    <div class="rec-banner">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <svg viewBox="0 0 24 24" fill="#fff" style="width:20px;height:20px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>
+        <div class="rec-title">출조 안심 보험을 추가해 보세요</div>
+      </div>
+      <div class="rec-sub">예약 후에도 무료로 보험에 가입할 수 있어요.</div>
+      <div class="rec-pills"><span class="rec-pill">상해 3,000만원</span><span class="rec-pill">장비파손 500만원</span><span class="rec-pill">가입비 0원</span></div>
+    </div>
+    <div class="btn-row"><button class="btn-sec" onclick="goScreen('C-LIST')">목록으로</button><button class="btn-pri" onclick="goScreen('C-INS')">무료 보험 신청</button></div>
+  </div>
+</div>
+
+<!-- C-INS -->
+<div class="screen" id="screen-C-INS">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goScreen('C-COMPLETE')"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">출조 안심 보험</div></div>
+  <div class="section">
+    <div class="ins-banner">
+      <div class="ins-banner-icon"><svg viewBox="0 0 24 24" fill="#3182F6" style="width:20px;height:20px;"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg></div>
+      <div class="ins-banner-body"><div class="ins-banner-title">하나손해보험 제휴 무료 보험</div><div class="ins-banner-sub">상해 + 장비파손 보장</div></div>
+      <div class="ins-banner-badge">무료</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">보장 내용</div><div class="cov-box"><div class="cov-title">상해</div><ul class="cov-list"><li class="cov-item">후유장애: 최대 1,500만원</li><li class="cov-item">골절/척추손상: 800만원</li><li class="cov-item">입원일당: 5만원 (최대 180일)</li><li class="cov-item">사망: 3,000만원</li></ul></div><div class="cov-box"><div class="cov-title">장비파손</div><ul class="cov-list"><li class="cov-item">낚시 장비 손해: 최대 500만원</li><li class="cov-item">자기부담금: 20%</li></ul></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">자주 묻는 질문</div><div class="faq-item open"><div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">보험료는 정말 무료인가요?</span><svg class="faq-toggle" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a"><div class="faq-a-text">네, 어바웃피싱 예약 고객을 위한 제휴 무료 보험입니다.</div></div></div><div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">가입 연령 제한이 있나요?</span><svg class="faq-toggle" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a"><div class="faq-a-text">만 15세 이상 60세 이하 가입 가능합니다.</div></div></div><div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><span class="faq-q-text">보험금은 언제 받나요?</span><svg class="faq-toggle" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a"><div class="faq-a-text">청구 후 10영업일 이내에 지급됩니다.</div></div></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">개인정보</div><div class="form-group"><label class="form-label">이름</label><input class="form-input" value="홍길동" disabled></div><div class="form-group"><label class="form-label">연락처</label><input class="form-input" value="010-1234-5678" disabled></div></div>
+  <div style="padding:0 20px;"><div class="divider" style="margin:0 -20px;"></div></div>
+  <div class="section">
+    <div class="consent-sec">
+      <div class="consent-all" onclick="toggleAllConsent('C-INS')"><div class="cbox" id="consent-all-C-INS"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div style="flex:1;font-size:15px;font-weight:600;color:#191919;">전체 동의</div></div>
+      <div class="consent-items">
+        <div class="consent-item" onclick="toggleConsent(this,'C-INS')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">개인정보 수집 및 이용 동의 (필수)</div></div>
+        <div class="consent-item" onclick="toggleConsent(this,'C-INS')"><div class="cbox consent-item-checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="consent-item-label">보험 이용약관 동의 (필수)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-wrap"><button class="cta-btn" id="cta-C-INS" onclick="completeCIns()">무료 보험 신청하기</button></div>
+</div>
+
+<!-- C-DONE -->
+<div class="screen" id="screen-C-DONE">
+  <div class="hdr"><div class="hdr-sub" style="text-align:center;flex:1;">보험 신청 완료</div></div>
+  <div class="content" style="padding-top:20px;">
+    <div class="comp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="width:28px;height:28px;"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="comp-title">보험이 신청되었습니다!</div>
+    <div class="comp-sub">출조 안심 보험이 무료로 적용되었습니다</div>
+    <div style="background:#F7F8FA;border-radius:12px;padding:16px;margin:24px 0;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:#888888;">보험</span><span style="color:#10B981;font-weight:600;">상해+장비파손</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:#888888;">보험료</span><span style="color:#191919;font-weight:600;">0원 (무료)</span></div>
+    </div>
+    <div class="btn-row"><button class="btn-pri" onclick="goScreen('C-LIST')" style="flex:1;">완료</button></div>
+  </div>
+</div>
+
+<!-- ==================== INSURANCE DETAIL ==================== -->
+
+<div class="screen" id="screen-INS-DETAIL">
+  <div class="hdr"><svg class="hdr-back" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.8" onclick="goBackFromDetail()"><path d="M15 19l-7-7 7-7"/></svg><div class="hdr-sub">보험 상세</div></div>
+  <div class="section">
+    <div style="font-size:20px;font-weight:700;color:#191919;margin-bottom:4px;">출조 안심 보험</div>
+    <div style="font-size:14px;color:#888888;">하나손해보험 x 어바웃피싱 제휴 무료 보험</div>
+  </div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">보장 내용</div><div class="cov-box"><div class="cov-title">상해 보장</div><ul class="cov-list"><li class="cov-item">입원: 1일당 10만원 (최대 180일)</li><li class="cov-item">통원: 1회당 5만원 (최대 20회)</li><li class="cov-item">수술: 50만원 (1회당)</li><li class="cov-item">사망: 5,000만원</li></ul></div><div class="cov-box"><div class="cov-title">장비파손 보장</div><ul class="cov-list"><li class="cov-item">낚시 장비 손해: 최대 500만원</li><li class="cov-item">자기부담금: 20%</li><li class="cov-item">보상 기준: 구매가 기준 감가상각 적용</li></ul></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">보험사 정보</div><div style="background:#F7F8FA;border-radius:12px;padding:16px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><div style="width:40px;height:40px;background:#fff;border:1px solid #EEEEEE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#3182F6;font-size:16px;">H</div><div><div style="font-size:15px;font-weight:600;color:#191919;">하나손해보험</div><div style="font-size:12px;color:#888888;">보험업 등록번호 제2001-01호</div></div></div><div class="info-row"><span class="info-label">예금자보호</span><span class="info-value">최대 5,000만원</span></div><div class="info-row"><span class="info-label">사업자등록번호</span><span class="info-value">110-81-03241</span></div></div></div>
+  <div class="divider"></div>
+  <div class="section"><div class="section-title">유의사항</div><div class="notice-row"><span class="notice-num">1.</span>보험 가입 연령: 만 15세 ~ 만 60세</div><div class="notice-row"><span class="notice-num">2.</span>장비파손 보상 시 자기부담금 20% 적용</div><div class="notice-row"><span class="notice-num">3.</span>자연손모, 분실, 활동 외 파손은 보상 제외</div><div class="notice-row"><span class="notice-num">4.</span>기존 질병/상해의 악화는 보상 제외</div><div class="notice-row"><span class="notice-num">5.</span>예약 취소 시 보험 자동 해지</div><div class="notice-row"><span class="notice-num">6.</span>사고 발생 48시간 내 접수 권장</div></div>
+</div>
+
+  </div><!-- /screens -->
+
+  <!-- Bottom Tab Bar -->
+  <div class="tab-bar">
+    <div class="tab-item inactive"><svg class="t-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span class="t-label">홈</span></div>
+    <div class="tab-item inactive"><svg class="t-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="t-label">커뮤니티</span></div>
+    <div class="tab-item active-tab"><svg class="t-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg><span class="t-label">예약</span></div>
+    <div class="tab-item inactive"><svg class="t-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span class="t-label">중고장터</span></div>
+    <div class="tab-item inactive"><svg class="t-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="t-label">쇼핑</span></div>
+  </div>
+</div>
+
+<script>
+var currentPlan = 'A';
+var currentScreen = 'A-LIST';
+var previousScreen = 'A-LIST';
+
+function switchPlan(plan) {
+  currentPlan = plan;
+  var tabs = document.querySelectorAll('.plan-tab');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.remove('active');
+    if (tabs[i].getAttribute('data-plan') === plan) tabs[i].classList.add('active');
+  }
+  var descs = document.querySelectorAll('.plan-desc');
+  for (var j = 0; j < descs.length; j++) descs[j].classList.remove('active');
+  document.getElementById('desc-' + plan).classList.add('active');
+  var screens = document.querySelectorAll('.screen');
+  for (var k = 0; k < screens.length; k++) screens[k].classList.remove('active');
+  document.getElementById('screen-' + plan + '-LIST').classList.add('active');
+  currentScreen = plan + '-LIST';
+}
+
+function goScreen(id) {
+  var old = document.getElementById('screen-' + currentScreen);
+  if (old) old.classList.remove('active');
+  var nw = document.getElementById('screen-' + id);
+  if (nw) { nw.classList.add('active'); nw.scrollTop = 0; }
+  previousScreen = currentScreen;
+  currentScreen = id;
+  updateCTA();
+}
+
+function toggleConsent(el, screenId) {
+  var cb = el.querySelector('.consent-item-checkbox');
+  if (cb) cb.classList.toggle('checked');
+  syncAllCheckbox(screenId);
+  updateCTA();
+}
+
+function toggleAllConsent(screenId) {
+  var allCb = document.getElementById('consent-all-' + screenId);
+  var isChecked = allCb.classList.toggle('checked');
+  var items = document.querySelectorAll('#screen-' + screenId + ' .consent-item-checkbox');
+  for (var i = 0; i < items.length; i++) {
+    if (isChecked) items[i].classList.add('checked');
+    else items[i].classList.remove('checked');
+  }
+  updateCTA();
+}
+
+function syncAllCheckbox(screenId) {
+  var allCb = document.getElementById('consent-all-' + screenId);
+  if (!allCb) return;
+  var items = document.querySelectorAll('#screen-' + screenId + ' .consent-item-checkbox');
+  var allChecked = true;
+  for (var i = 0; i < items.length; i++) {
+    if (!items[i].classList.contains('checked')) { allChecked = false; break; }
+  }
+  if (allChecked) allCb.classList.add('checked');
+  else allCb.classList.remove('checked');
+}
+
+function updateCTA() {
+  var screen = document.getElementById('screen-' + currentScreen);
+  if (!screen) return;
+  var cta = screen.querySelector('.cta-btn:not(.always)');
+  if (!cta) return;
+  var items = screen.querySelectorAll('.consent-item-checkbox');
+  if (items.length === 0) return;
+  var allOk = true;
+  for (var i = 0; i < items.length; i++) {
+    if (!items[i].classList.contains('checked')) { allOk = false; break; }
+  }
+  if (allOk) cta.classList.add('enabled');
+  else cta.classList.remove('enabled');
+}
+
+function selectOption(optId) {
+  var cards = document.querySelectorAll('.opt-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.remove('selected');
+    var r = cards[i].querySelector('.opt-radio');
+    if (r) r.classList.remove('selected');
+  }
+  var sel = document.getElementById(optId);
+  if (sel) {
+    sel.classList.add('selected');
+    var r2 = sel.querySelector('.opt-radio');
+    if (r2) r2.classList.add('selected');
+  }
+}
+
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+function showInsDetail() {
+  previousScreen = currentScreen;
+  var old = document.getElementById('screen-' + currentScreen);
+  if (old) old.classList.remove('active');
+  var det = document.getElementById('screen-INS-DETAIL');
+  if (det) { det.classList.add('active'); det.scrollTop = 0; }
+  currentScreen = 'INS-DETAIL';
+}
+
+function goBackFromDetail() {
+  var det = document.getElementById('screen-INS-DETAIL');
+  if (det) det.classList.remove('active');
+  var prev = document.getElementById('screen-' + previousScreen);
+  if (prev) prev.classList.add('active');
+  currentScreen = previousScreen;
+}
+
+function completeAPay() { var c = document.getElementById('cta-A-PAY'); if (c && c.classList.contains('enabled')) goScreen('A-COMPLETE'); }
+function completeBIns() { var c = document.getElementById('cta-B-INS'); if (c && c.classList.contains('enabled')) goScreen('B-PAY'); }
+function completeBPay() { var c = document.getElementById('cta-B-PAY'); if (c && c.classList.contains('enabled')) goScreen('B-COMPLETE'); }
+function completeCPay() { var c = document.getElementById('cta-C-PAY'); if (c && c.classList.contains('enabled')) goScreen('C-COMPLETE'); }
+function completeCIns() { var c = document.getElementById('cta-C-INS'); if (c && c.classList.contains('enabled')) goScreen('C-DONE'); }
+
+function selectDate(el) {
+  var chips = el.parentElement.querySelectorAll('.date-chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove('selected');
+  el.classList.add('selected');
+}
+
+function selectProd(el) {
+  var cards = el.parentElement.querySelectorAll('.prod-card');
+  for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected');
+  el.classList.add('selected');
+  var price = el.querySelector('.prod-price');
+  if (!price) return;
+  var screen = el.closest('.screen');
+  if (!screen) return;
+  var cta = screen.querySelector('.cta-btn');
+  if (cta) cta.textContent = '\uC608\uC57D\uD558\uAE30 \xB7 ' + price.textContent;
+}
+
+function showToast(msg) {
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 2500);
+}
+
+var insConsentRequired = 0;
+var insConsentChecked = 0;
+
+function toggleInsConsent(el, isRequired) {
+  var cb = el.querySelector('.consent-item-checkbox');
+  if (cb) {
+    cb.classList.toggle('checked');
+    updateInsConsentBtn();
+  }
+}
+
+function updateInsConsentBtn() {
+  var screen = document.getElementById('screen-A-INS-CONSENT');
+  var requiredItems = screen.querySelectorAll('.ins-consent-item:not(.opt-item) .consent-item-checkbox');
+  var allRequired = true;
+  for (var i = 0; i < requiredItems.length; i++) {
+    if (!requiredItems[i].classList.contains('checked')) { allRequired = false; break; }
+  }
+  var btn = document.getElementById('cta-ins-consent');
+  if (btn) {
+    if (allRequired) { btn.style.background = '#3182F6'; }
+    else { btn.style.background = '#BCBCBC'; }
+  }
+}
+
+function completeInsConsent() {
+  var screen = document.getElementById('screen-A-INS-CONSENT');
+  var requiredItems = screen.querySelectorAll('.ins-consent-item:not(.opt-item) .consent-item-checkbox');
+  var allRequired = true;
+  for (var i = 0; i < requiredItems.length; i++) {
+    if (!requiredItems[i].classList.contains('checked')) { allRequired = false; break; }
+  }
+  if (allRequired) goScreen('A-PAY');
+  else showToast('필수 항목을 모두 동의해주세요');
+}
+
+function declineInsConsent() {
+  goScreen('A-DETAIL');
+  showToast('보험 미적용으로 예약이 진행됩니다');
+}
+
+var selectedAgeOver70 = false;
+function selectAge(id, isOver70) {
+  var ids = ['age-a','age-b','age-c','age-d'];
+  for (var i = 0; i < ids.length; i++) {
+    var c = document.getElementById(ids[i]);
+    var r = document.getElementById('r-' + ids[i]);
+    if (c) c.classList.remove('selected');
+    if (r) r.classList.remove('selected');
+  }
+  var sel = document.getElementById(id);
+  var rSel = document.getElementById('r-' + id);
+  if (sel) sel.classList.add('selected');
+  if (rSel) rSel.classList.add('selected');
+  selectedAgeOver70 = isOver70;
+  checkAgeReady();
+}
+
+function checkAgeReady() {
+  var hasAge = selectedAgeOver70 !== undefined && document.querySelector('#age-opts .opt-card.selected');
+  var job = document.getElementById('job-select');
+  var hasJob = job && job.value !== '';
+  var btn = document.getElementById('cta-age-check');
+  if (btn) {
+    if (hasAge && hasJob) btn.classList.add('enabled');
+    else btn.classList.remove('enabled');
+  }
+}
+
+function completeAgeCheck() {
+  var btn = document.getElementById('cta-age-check');
+  if (!btn || !btn.classList.contains('enabled')) { showToast('연령과 직업을 선택해주세요'); return; }
+  if (selectedAgeOver70) goScreen('A-AGE-BLOCKED');
+  else goScreen('A-INS-CONSENT');
+}
+
+</script>
+</body>
+</html>
